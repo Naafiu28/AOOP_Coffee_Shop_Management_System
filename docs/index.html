@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brew &amp; Bean — Coffee Shop POS Live Demo</title>
+  <style>
+    :root { --bg:#16100c; --card:#211812; --card2:#2b2018; --gold:#d4a359; --cream:#f6efe6; --muted:#b8a590; --border:#3d2d20; --ok:#22c55e; --bad:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--cream); line-height:1.5; }
+    .wrap { max-width:1200px; margin:0 auto; padding:24px; }
+    .hero { border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--card); margin-bottom:24px; }
+    .hero img { width:100%; display:block; max-height:260px; object-fit:cover; }
+    .hero-bar { padding:18px 22px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    .hero-bar h1 { font-size:22px; color:var(--gold); }
+    .pill { background:rgba(212,163,89,.15); color:var(--gold); border:1px solid rgba(212,163,89,.4); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .btn { background:var(--gold); color:#1a120b; border:0; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
+    .btn.ghost { background:transparent; color:var(--cream); border:1px solid var(--border); }
+    .btn.sm { padding:5px 10px; font-size:12px; }
+    .btn:hover { opacity:.9; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+    .kpi .l { font-size:12px; color:var(--muted); }
+    .kpi .v { font-size:22px; font-weight:800; color:var(--gold); margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1.55fr 1fr; gap:18px; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .tab { padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card2); color:var(--cream); cursor:pointer; font-size:13px; }
+    .tab.active { background:var(--gold); color:#1a120b; font-weight:700; border-color:var(--gold); }
+    .menu { display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:12px; }
+    .item { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .item .cat { font-size:11px; color:var(--gold); font-weight:600; letter-spacing:.04em; }
+    .item .name { font-weight:700; font-size:15px; }
+    .item .meta { font-size:12px; color:var(--muted); }
+    .item .foot { margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:6px; }
+    .price { font-weight:800; color:var(--cream); }
+    .cart-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; gap:8px; }
+    select, input { width:100%; background:#140e0a; color:var(--cream); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-top:10px; margin-bottom:4px; }
+    .totals { margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:13px; display:flex; flex-direction:column; gap:4px; }
+    .totals .grand { font-size:17px; font-weight:800; color:var(--gold); margin-top:4px; }
+    .row { display:flex; justify-content:space-between; }
+    pre.receipt { background:#0f0b08; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:12px; white-space:pre-wrap; color:#efe4d5; margin-top:12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .toast { margin-top:10px; font-size:12px; padding:8px 10px; border-radius:8px; display:none; }
+    .toast.ok { display:block; background:rgba(34,197,94,.16); color:#86efac; border:1px solid rgba(34,197,94,.35); }
+    .toast.bad { display:block; background:rgba(239,68,68,.16); color:#fca5a5; border:1px solid rgba(239,68,68,.35); }
+    .arch { margin-top:20px; }
+    .arch img { width:100%; border-radius:12px; border:1px solid var(--border); margin-top:10px; }
+    footer { text-align:center; font-size:12px; color:var(--muted); margin-top:28px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img src="assets/hero-banner.png" alt="Brew &amp; Bean Coffee Shop POS" />
+      <div class="hero-bar">
+        <div>
+          <h1>Brew &amp; Bean — Coffee Shop POS</h1>
+          <div style="font-size:13px;color:var(--muted)">Interactive browser demo mirroring the Java 17 / JavaFX 21 AOOP desktop application</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="pill">Live Demo (GitHub Pages)</span>
+          <a class="btn ghost" href="https://github.com/Naafiu28/AOOP_Coffee_Shop_Management_System">View Source on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="kpis">
+      <div class="kpi"><div class="l">Orders Today</div><div class="v" id="kOrders">0</div></div>
+      <div class="kpi"><div class="l">Daily Income</div><div class="v" id="kIncome">$0.00</div></div>
+      <div class="kpi"><div class="l">Units Sold</div><div class="v" id="kUnits">0</div></div>
+      <div class="kpi"><div class="l">Active Strategy</div><div class="v" id="kStrat" style="font-size:16px">NoDiscount</div></div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="tabs" id="catTabs">
+          <button class="tab active" data-cat="ALL">All Menu (10)</button>
+          <button class="tab" data-cat="HOT_COFFEE">Hot Coffee</button>
+          <button class="tab" data-cat="COLD_DRINK">Cold Drinks</button>
+          <button class="tab" data-cat="BAKERY">Bakery</button>
+        </div>
+        <div class="menu" id="menuGrid"></div>
+      </section>
+
+      <aside class="panel">
+        <h2 style="font-size:17px;color:var(--gold);margin-bottom:8px">Point of Sale Cart</h2>
+        <div id="cartList"><p style="font-size:13px;color:var(--muted)">Click <strong>+ Add</strong> on any item to start an order.</p></div>
+
+        <label>Customer Name</label>
+        <input id="custName" value="Walk-in Guest" />
+
+        <label>Discount Strategy (Strategy Pattern)</label>
+        <select id="discountSelect">
+          <option value="0">NoDiscount (0%)</option>
+          <option value="0.10">StudentDiscount (10%)</option>
+          <option value="0.15">MemberDiscount (15%)</option>
+        </select>
+
+        <label>Cash Tendered ($)</label>
+        <input id="cashInput" type="number" step="0.50" min="0" value="20" />
+
+        <div class="totals">
+          <div class="row"><span>Subtotal</span><span id="tSub">$0.00</span></div>
+          <div class="row"><span>Discount</span><span id="tDisc">-$0.00</span></div>
+          <div class="row"><span>Tax (5%)</span><span id="tTax">$0.00</span></div>
+          <div class="row grand"><span>Total</span><span id="tTotal">$0.00</span></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn" style="flex:1" onclick="checkout()">Complete Order</button>
+          <button class="btn ghost" onclick="clearCart()">Clear</button>
+        </div>
+        <div id="msg" class="toast"></div>
+        <pre id="receiptBox" class="receipt" hidden></pre>
+        <button id="dlReceipt" class="btn ghost sm" style="margin-top:8px;display:none" onclick="downloadReceipt()">Download .txt Receipt</button>
+      </aside>
+    </div>
+
+    <section class="panel arch">
+      <h2 style="font-size:17px;color:var(--gold)">Layered AOOP Architecture</h2>
+      <p style="font-size:13px;color:var(--muted)">Java 17 • JavaFX 21 • Maven • JUnit 5 • MySQL 8.0 JDBC — full source includes polymorphic <code>MenuItem</code> subclasses, <code>DiscountStrategy</code> pattern, salted SHA-256 <code>PasswordHasher</code>, and parameterized <code>JdbcMenuRepository</code>.</p>
+      <img src="assets/oop-architecture.png" alt="Brew & Bean AOOP Architecture" />
+    </section>
+
+    <footer>Brew &amp; Bean POS Demo • Runs 100% in your browser • MIT License • Naafiu28</footer>
+  </div>
+
+  <script>
+    const MENU = [
+      { id:"HC-01", name:"Espresso", cat:"HOT_COFFEE", price:3.25, stock:25, note:"Single/double shot pulled at 9 bar" },
+      { id:"HC-02", name:"Cappuccino", cat:"HOT_COFFEE", price:4.50, stock:20, note:"Steamed milk with velvety microfoam" },
+      { id:"HC-03", name:"Caramel Latte", cat:"HOT_COFFEE", price:5.25, stock:18, note:"Espresso, milk & caramel drizzle" },
+      { id:"HC-04", name:"Flat White", cat:"HOT_COFFEE", price:4.75, stock:16, note:"Ristretto base with silky milk" },
+      { id:"CD-01", name:"Iced Americano", cat:"COLD_DRINK", price:3.75, stock:24, note:"Chilled double shot over ice" },
+      { id:"CD-02", name:"Cold Brew", cat:"COLD_DRINK", price:4.50, stock:20, note:"18-hour slow-steeped concentrate" },
+      { id:"CD-03", name:"Iced Matcha Latte", cat:"COLD_DRINK", price:5.50, stock:14, note:"Ceremonial matcha over oat/milk" },
+      { id:"BK-01", name:"Butter Croissant", cat:"BAKERY", price:3.50, stock:15, note:"Warmed flaky French pastry" },
+      { id:"BK-02", name:"Blueberry Muffin", cat:"BAKERY", price:3.25, stock:12, note:"Fresh-baked morning muffin" },
+      { id:"BK-03", name:"Chocolate Brownie", cat:"BAKERY", price:4.00, stock:10, note:"Rich dark cocoa fudge square" },
+    ];
+    let cat = "ALL", cart = {}, orders = 0, income = 0, unitsSold = 0, lastReceipt = "", lastCode = "";
+
+    const toast = (m, ok = true) => {
+      const el = document.getElementById("msg");
+      el.textContent = m; el.className = "toast " + (ok ? "ok" : "bad");
+    };
+
+    function renderMenu() {
+      const items = cat === "ALL" ? MENU : MENU.filter(x => x.cat === cat);
+      document.getElementById("menuGrid").innerHTML = items.map(m => `
+        <div class="item">
+          <div class="cat">${m.cat.replace("_"," ")}</div>
+          <div class="name">${m.name}</div>
+          <div class="meta">${m.note}</div>
+          <div class="meta">Stock: <strong>${m.stock}</strong></div>
+          <div class="foot">
+            <span class="price">$${m.price.toFixed(2)}</span>
+            <button class="btn sm" onclick="add('${m.id}')">+ Add</button>
+          </div>
+        </div>`).join("");
+    }
+
+    function calc() {
+      const sub = Object.entries(cart).reduce((s,[id,q]) => s + MENU.find(x=>x.id===id).price * q, 0);
+      const rate = parseFloat(document.getElementById("discountSelect").value);
+      const disc = sub * rate;
+      const taxable = sub - disc;
+      const tax = taxable * 0.05;
+      return { sub, disc, tax, total: taxable + tax, rate };
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart);
+      const box = document.getElementById("cartList");
+      if (!entries.length) {
+        box.innerHTML = `<p style="font-size:13px;color:var(--muted)">Click <strong>+ Add</strong> on any item to start an order.</p>`;
+      } else {
+        box.innerHTML = entries.map(([id,q]) => {
+          const m = MENU.find(x=>x.id===id);
+          return `<div class="cart-row">
+            <span><strong>${m.name}</strong> × ${q}</span>
+            <span style="display:flex;gap:6px;align-items:center">
+              <span>$${(m.price*q).toFixed(2)}</span>
+              <button class="btn ghost sm" onclick="dec('${id}')">−</button>
+              <button class="btn sm" onclick="add('${id}')">+</button>
+            </span></div>`;
+        }).join("");
+      }
+      const { sub, disc, tax, total } = calc();
+      document.getElementById("tSub").textContent = `$${sub.toFixed(2)}`;
+      document.getElementById("tDisc").textContent = `-$${disc.toFixed(2)}`;
+      document.getElementById("tTax").textContent = `$${tax.toFixed(2)}`;
+      document.getElementById("tTotal").textContent = `$${total.toFixed(2)}`;
+      const sel = document.getElementById("discountSelect");
+      document.getElementById("kStrat").textContent = sel.options[sel.selectedIndex].text.split(" ")[0];
+    }
+
+    window.add = (id) => {
+      const m = MENU.find(x=>x.id===id);
+      if ((cart[id] || 0) + 1 > m.stock) return toast(`Insufficient stock for ${m.name}.`, false);
+      cart[id] = (cart[id] || 0) + 1;
+      renderCart();
+    };
+    window.dec = (id) => {
+      if (!cart[id]) return;
+      cart[id] -= 1;
+      if (cart[id] <= 0) delete cart[id];
+      renderCart();
+    };
+    window.clearCart = () => { cart = {}; renderCart(); };
+
+    window.checkout = () => {
+      const entries = Object.entries(cart);
+      if (!entries.length) return toast("Cart is empty.", false);
+      const { sub, disc, tax, total } = calc();
+      const cash = parseFloat(document.getElementById("cashInput").value || "0");
+      if (cash < total) return toast(`Insufficient cash. Need $${total.toFixed(2)}.`, false);
+      const sel = document.getElementById("discountSelect");
+      const strat = sel.options[sel.selectedIndex].text;
+      const cust = document.getElementById("custName").value || "Walk-in Guest";
+      lastCode = "ORD-" + Math.random().toString(16).slice(2, 10).toUpperCase();
+      let qtyCount = 0;
+      const lines = entries.map(([id,q]) => {
+        const m = MENU.find(x=>x.id===id);
+        m.stock -= q; qtyCount += q;
+        return `${m.name.padEnd(20)} x${q}  $${(m.price*q).toFixed(2)}`;
+      }).join("\n");
+      lastReceipt = [
+        "==================================",
+        "     BREW & BEAN COFFEE SHOP      ",
+        `Order: ${lastCode}`,
+        `Customer: ${cust}`,
+        `Date: ${new Date().toLocaleString()}`,
+        "----------------------------------",
+        lines,
+        "----------------------------------",
+        `Subtotal:                 $${sub.toFixed(2)}`,
+        `Discount (${strat.split(" ")[0]}): -$${disc.toFixed(2)}`,
+        `Tax (5%):                 $${tax.toFixed(2)}`,
+        `TOTAL:                    $${total.toFixed(2)}`,
+        `Cash Paid:                $${cash.toFixed(2)}`,
+        `Change Due:               $${(cash-total).toFixed(2)}`,
+        "==================================",
+      ].join("\n");
+      orders += 1; income += total; unitsSold += qtyCount;
+      document.getElementById("kOrders").textContent = orders;
+      document.getElementById("kIncome").textContent = `$${income.toFixed(2)}`;
+      document.getElementById("kUnits").textContent = unitsSold;
+      const rb = document.getElementById("receiptBox");
+      rb.hidden = false; rb.textContent = lastReceipt;
+      document.getElementById("dlReceipt").style.display = "inline-block";
+      cart = {}; renderMenu(); renderCart();
+      toast(`Order ${lastCode} completed! Change due: $${(cash-total).toFixed(2)}`);
+    };
+
+    window.downloadReceipt = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lastReceipt], { type:"text/plain" }));
+      a.download = `${lastCode}.txt`; a.click();
+    };
+
+    document.getElementById("catTabs").addEventListener("click", (e) => {
+      if (!e.target.dataset.cat) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      e.target.classList.add("active");
+      cat = e.target.dataset.cat; renderMenu();
+    });
+    document.getElementById("discountSelect").addEventListener("change", renderCart);
+
+    renderMenu(); renderCart();
+  </script>
+</body>
+</html>

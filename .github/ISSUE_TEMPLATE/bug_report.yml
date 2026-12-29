@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a bug in the Coffee Shop Management System
+labels: [ bug ]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open POS tab
+        2. Add item to cart
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Java / Maven / OS version
+      placeholder: JDK 17, Maven 3.9, Windows 11
