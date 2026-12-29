@@ -152,7 +152,7 @@ AOOP-Coffee-Shop-Management-System/
 
 ## Inspiration & Credits
 
-- Workflow concept inspired by [MarcoMan — JavaFX Cafe Shop Management System Playlist](https://youtube.com/playlist?list=PLX5hCViO2ncTCdMt5ozw3UjjfxPqIxdOq&si=csuJXKOPxkqIvjcZ).
+- Workflow concept inspired by [marcoman2/CafeShopManagementSystem](https://github.com/marcoman2/CafeShopManagementSystem) and [MarcoMan — JavaFX Cafe Shop Management System Playlist](https://youtube.com/playlist?list=PLX5hCViO2ncTCdMt5ozw3UjjfxPqIxdOq&si=csuJXKOPxkqIvjcZ).
 - Developed by **Naafiu28** for AOOP coursework.
 
 ## License
