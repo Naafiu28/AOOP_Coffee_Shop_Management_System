@@ -1,0 +1,18 @@
+# Maven & Java
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# Local env & receipts
+.env
+.env.local
+receipts/
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
