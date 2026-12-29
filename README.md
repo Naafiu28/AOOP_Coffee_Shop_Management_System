@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://naafiu28.github.io/AOOP_Coffee_Shop_Management_System/"><strong>Live POS Demo (GitHub Pages) ↗</strong></a> •
   <a href="#features">Features</a> •
   <a href="#architecture--design-patterns">Architecture</a> •
   <a href="#quick-start">Quick Start</a> •
