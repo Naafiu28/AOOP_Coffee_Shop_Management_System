@@ -1,0 +1,187 @@
+/* Brew & Bean — Warm Espresso, Cream & Gold JavaFX Theme */
+
+.root {
+    -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f6f1ea;
+    -fx-text-fill: #2c1e16;
+}
+
+.auth-root {
+    -fx-background-color: #f6f1ea;
+}
+
+.auth-brand {
+    -fx-background-color: linear-gradient(to bottom right, #2b1810, #4a2c1d);
+}
+
+.brand-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e8b974;
+}
+
+.brand-subtitle {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f9efe2;
+}
+
+.brand-copy {
+    -fx-font-size: 13px;
+    -fx-text-fill: #d7c3b2;
+    -fx-line-spacing: 5px;
+}
+
+.demo-pill {
+    -fx-background-color: rgba(232, 185, 116, 0.16);
+    -fx-border-color: rgba(232, 185, 116, 0.45);
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px 14px;
+    -fx-text-fill: #f6dfc0;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 12px;
+}
+
+.auth-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 14px;
+    -fx-border-color: #e3d6c8;
+    -fx-border-radius: 14px;
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, rgba(43, 24, 16, 0.10), 22, 0.1, 0, 8);
+}
+
+.sidebar {
+    -fx-background-color: #2b1810;
+}
+
+.sidebar-brand {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e8b974;
+    -fx-padding: 0 0 6 4;
+}
+
+.sidebar-user {
+    -fx-text-fill: #e7d8c9;
+    -fx-font-size: 12px;
+    -fx-padding: 0 0 8 4;
+}
+
+.sidebar-meta {
+    -fx-text-fill: #b89f8b;
+    -fx-font-size: 11px;
+    -fx-padding: 6 4 6 4;
+}
+
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #f2e7dc;
+    -fx-font-size: 13px;
+    -fx-padding: 10px 14px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.nav-btn:hover {
+    -fx-background-color: #4a2c1d;
+    -fx-text-fill: #ffdca6;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2b1810;
+}
+
+.card-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2b1810;
+}
+
+.muted-text {
+    -fx-text-fill: #7a6252;
+    -fx-font-size: 12px;
+}
+
+.error-text {
+    -fx-text-fill: #b42318;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.panel-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12px;
+    -fx-border-color: #e3d6c8;
+    -fx-border-radius: 12px;
+}
+
+.kpi-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12px;
+    -fx-border-color: #e3d6c8;
+    -fx-border-radius: 12px;
+    -fx-padding: 18px 20px;
+}
+
+.kpi-title {
+    -fx-text-fill: #7a6252;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.kpi-value {
+    -fx-text-fill: #3e2214;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.grand-total {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7c441f;
+}
+
+.primary-btn {
+    -fx-background-color: #7c441f;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 16px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.primary-btn:hover {
+    -fx-background-color: #5e3215;
+}
+
+.danger-btn {
+    -fx-background-color: #a63226;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 14px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.danger-btn:hover {
+    -fx-background-color: #82241b;
+}
+
+.link-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #7c441f;
+    -fx-underline: true;
+    -fx-cursor: hand;
+    -fx-padding: 2px 4px;
+}
+
+.receipt-box {
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 11px;
+    -fx-control-inner-background: #fcf9f5;
+}
