@@ -45,6 +45,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TableColumn;
@@ -52,6 +53,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -88,6 +90,7 @@ public class CafeShopApp extends Application {
     private BarChart<String, Number> salesChart;
 
     // POS summary labels
+    private FlowPane productCardsPane;
     private Label subtotalLabel;
     private Label discountLabel;
     private Label taxLabel;
@@ -98,6 +101,9 @@ public class CafeShopApp extends Application {
     private TextField customerField;
     private TextArea receiptArea;
     private Order lastOrder;
+    private final ObservableList<CustomerSummary> customerData = FXCollections.observableArrayList();
+
+    private record CustomerSummary(String name, int orders, double totalSpent, String lastOrderDate) {}
 
     public CafeShopApp() {
         InMemoryUserRepository userRepo = new InMemoryUserRepository();
@@ -313,6 +319,7 @@ public class CafeShopApp extends Application {
         Node dashboardView = buildDashboardView();
         Node inventoryView = buildInventoryView();
         Node posView = buildPosView();
+        Node customersView = buildCustomersView();
         Node ordersView = buildOrdersView();
         contentPane.getChildren().setAll(dashboardView);
 
@@ -328,7 +335,8 @@ public class CafeShopApp extends Application {
 
         Button dashBtn = createNavButton("Dashboard");
         Button invBtn = createNavButton("Inventory / Menu");
-        Button posBtn = createNavButton("POS / New Order");
+        Button posBtn = createNavButton("POS / Menu Cards");
+        Button custBtn = createNavButton("Customers");
         Button ordBtn = createNavButton("Order History");
 
         dashBtn.setOnAction(e -> {
@@ -343,6 +351,10 @@ public class CafeShopApp extends Application {
             refreshData();
             recalculateTotals();
             contentPane.getChildren().setAll(posView);
+        });
+        custBtn.setOnAction(e -> {
+            refreshData();
+            contentPane.getChildren().setAll(customersView);
         });
         ordBtn.setOnAction(e -> {
             refreshData();
@@ -365,7 +377,7 @@ public class CafeShopApp extends Application {
         });
 
         sidebar.getChildren().addAll(logo, userBadge, new Separator(),
-                dashBtn, invBtn, posBtn, ordBtn, spacer, modeTag, signOutBtn);
+                dashBtn, invBtn, posBtn, custBtn, ordBtn, spacer, modeTag, signOutBtn);
 
         root.setLeft(sidebar);
         root.setCenter(contentPane);
@@ -539,36 +551,21 @@ public class CafeShopApp extends Application {
     private Node buildPosView() {
         HBox split = new HBox(16);
 
-        // Left side: Menu selector
+        // Left side: Scrollable product card grid (inspired by cardProduct.fxml)
         VBox left = new VBox(12);
         HBox.setHgrow(left, Priority.ALWAYS);
-        Label header = new Label("Point of Sale (POS)");
+        Label header = new Label("Point of Sale — Menu Cards");
         header.getStyleClass().add("page-title");
 
-        TableView<MenuItem> menuTable = createMenuTable();
-        VBox.setVgrow(menuTable, Priority.ALWAYS);
+        productCardsPane = new FlowPane(14, 14);
+        productCardsPane.setPadding(new Insets(6));
+        ScrollPane cardsScroll = new ScrollPane(productCardsPane);
+        cardsScroll.setFitToWidth(true);
+        cardsScroll.getStyleClass().add("cards-scroll");
+        VBox.setVgrow(cardsScroll, Priority.ALWAYS);
 
-        Spinner<Integer> qtySpinner = new Spinner<>(1, 50, 1);
-        qtySpinner.setPrefWidth(80);
-        Button addBtn = new Button("Add to Cart");
-        addBtn.getStyleClass().add("primary-btn");
-        addBtn.setOnAction(e -> {
-            MenuItem selected = menuTable.getSelectionModel().getSelectedItem();
-            if (selected == null) {
-                showError("No Selection", "Please select a menu item first.");
-                return;
-            }
-            if (!selected.isAvailable()) {
-                showError("Unavailable", selected.getName() + " is currently out of stock.");
-                return;
-            }
-            cartData.add(new OrderItem(selected, qtySpinner.getValue()));
-            recalculateTotals();
-        });
-
-        HBox addBar = new HBox(10, new Label("Quantity:"), qtySpinner, addBtn);
-        addBar.setAlignment(Pos.CENTER_LEFT);
-        left.getChildren().addAll(header, menuTable, addBar);
+        rebuildProductCards();
+        left.getChildren().addAll(header, cardsScroll);
 
         // Right side: Cart, discount strategy, checkout, and receipt
         VBox right = new VBox(10);
@@ -650,6 +647,66 @@ public class CafeShopApp extends Application {
 
         split.getChildren().addAll(left, right);
         return split;
+    }
+
+    private void rebuildProductCards() {
+        if (productCardsPane == null) return;
+        productCardsPane.getChildren().clear();
+        for (MenuItem item : menuData) {
+            VBox card = new VBox(6);
+            card.getStyleClass().add("product-card");
+            card.setPrefWidth(196);
+            card.setPadding(new Insets(12));
+
+            Label cat = new Label(item.getCategory().getDisplayName());
+            cat.getStyleClass().add("product-card-cat");
+            Label name = new Label(item.getName());
+            name.getStyleClass().add("product-card-title");
+            name.setWrapText(true);
+            Label price = new Label(String.format("$%.2f  •  Stock: %d", item.getPrice(), item.getStock()));
+            price.getStyleClass().add("muted-text");
+
+            Spinner<Integer> qty = new Spinner<>(1, Math.max(1, item.getStock()), 1);
+            qty.setPrefWidth(68);
+            qty.setDisable(!item.isAvailable());
+
+            Button add = new Button(item.isAvailable() ? "Add" : "Out");
+            add.getStyleClass().add("primary-btn");
+            add.setDisable(!item.isAvailable());
+            add.setOnAction(e -> {
+                cartData.add(new OrderItem(item, qty.getValue()));
+                recalculateTotals();
+            });
+
+            HBox row = new HBox(8, qty, add);
+            row.setAlignment(Pos.CENTER_LEFT);
+            card.getChildren().addAll(cat, name, price, row);
+            productCardsPane.getChildren().add(card);
+        }
+    }
+
+    private Node buildCustomersView() {
+        VBox view = new VBox(14);
+        Label header = new Label("Customers Summary");
+        header.getStyleClass().add("page-title");
+
+        TableView<CustomerSummary> table = new TableView<>(customerData);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        VBox.setVgrow(table, Priority.ALWAYS);
+
+        TableColumn<CustomerSummary, String> colName = new TableColumn<>("Customer");
+        colName.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().name()));
+        TableColumn<CustomerSummary, String> colOrders = new TableColumn<>("Orders");
+        colOrders.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().orders())));
+        TableColumn<CustomerSummary, String> colSpent = new TableColumn<>("Total Spent");
+        colSpent.setCellValueFactory(d -> new SimpleStringProperty(
+                String.format("$%.2f", d.getValue().totalSpent())));
+        TableColumn<CustomerSummary, String> colLast = new TableColumn<>("Last Visit");
+        colLast.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().lastOrderDate()));
+
+        table.getColumns().addAll(List.of(colName, colOrders, colSpent, colLast));
+        view.getChildren().addAll(header, table);
+        return view;
     }
 
     private Node buildOrdersView() {
@@ -768,7 +825,24 @@ public class CafeShopApp extends Application {
     private void refreshData() {
         menuData.setAll(cafeService.listMenu());
         orderData.setAll(cafeService.listOrders());
+        rebuildProductCards();
+        rebuildCustomerSummaries();
         refreshDashboardMetrics();
+    }
+
+    private void rebuildCustomerSummaries() {
+        Map<String, List<Order>> grouped = new LinkedHashMap<>();
+        for (Order order : orderData) {
+            grouped.computeIfAbsent(order.getCustomerName(), k -> new ArrayList<>()).add(order);
+        }
+        List<CustomerSummary> summaries = new ArrayList<>();
+        for (Map.Entry<String, List<Order>> entry : grouped.entrySet()) {
+            List<Order> list = entry.getValue();
+            double spent = round2(list.stream().mapToDouble(Order::getTotalAmount).sum());
+            String lastDate = list.get(list.size() - 1).getCreatedAt().format(ORDER_TIME_FMT);
+            summaries.add(new CustomerSummary(entry.getKey(), list.size(), spent, lastDate));
+        }
+        customerData.setAll(summaries);
     }
 
     private void refreshDashboardMetrics() {
