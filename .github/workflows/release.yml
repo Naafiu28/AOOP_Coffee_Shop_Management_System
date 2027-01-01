@@ -1,9 +1,12 @@
 name: Release
 
-# Push a tag such as v2.0.0 and the app is packaged for Windows, macOS and Linux with Java inside.
+# Packages the app for Windows, macOS and Linux with Java inside, and publishes the files as a release.
+# To release: Actions > Release > Run workflow. The version comes from pom.xml.
+# Pull requests that touch the packaging build and start the apps too, without publishing anything.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/release.yml", "packaging/**", "pom.xml"]
 
 permissions:
   contents: write
@@ -30,7 +33,7 @@ jobs:
       - run: mvn -B -DskipTests package
       - name: Build the app
         run: >-
-          jpackage --type app-image --name "Brew and Bean" --app-version "${GITHUB_REF_NAME#v}" --vendor "MD. Mostafizur Rahman Naafiu"
+          jpackage --type app-image --name "Brew and Bean" --app-version "$(sed -n 's:^    <version>\(.*\)</version>:\1:p' pom.xml)" --vendor "MD. Mostafizur Rahman Naafiu"
           --input target/app --main-jar brew-and-bean.jar --main-class com.naafiu.cafeshop.Launcher
           --add-modules java.se,jdk.unsupported,jdk.crypto.ec,jdk.localedata --icon "${{ matrix.icon }}" --dest target/dist
       - name: Check that it starts and stays open
@@ -58,6 +61,7 @@ jobs:
           path: target/${{ matrix.file }}
 
   publish:
+    if: github.event_name == 'workflow_dispatch'
     needs: package
     runs-on: ubuntu-latest
     steps:
@@ -66,6 +70,8 @@ jobs:
         with:
           path: files
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" files/* --title "Brew & Bean ${GITHUB_REF_NAME#v}" --notes-file packaging/release-notes.md
+      - run: |
+          version=$(sed -n 's:^    <version>\(.*\)</version>:\1:p' pom.xml)
+          gh release create "v$version" files/* --target "$GITHUB_SHA" --title "Brew & Bean $version" --notes-file packaging/release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
