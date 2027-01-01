@@ -1,22 +1,22 @@
 package com.naafiu.cafeshop.model;
 
 public enum MenuCategory {
-    HOT_COFFEE("Hot Coffee"),
-    COLD_DRINK("Cold Drink"),
+    HOT_COFFEE("Hot coffee"),
+    COLD_DRINK("Cold drinks"),
     BAKERY("Bakery");
 
-    private final String displayName;
+    private final String label;
 
-    MenuCategory(String displayName) {
-        this.displayName = displayName;
+    MenuCategory(String label) {
+        this.label = label;
     }
 
-    public String getDisplayName() {
-        return displayName;
+    public String getLabel() {
+        return label;
     }
 
     @Override
     public String toString() {
-        return displayName;
+        return label;
     }
 }

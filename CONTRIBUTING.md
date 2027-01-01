@@ -1,14 +1,9 @@
 # Contributing
 
-Thank you for contributing to the **AOOP Coffee Shop Management System**!
+1. Make a branch from `main`.
+2. Change one thing at a time, with a test that fails before the change and passes after it.
+3. Run `mvn test` and `node --test tests/*.test.mjs`.
+4. If you edited `menu.csv` or `drawings.txt`, run `node scripts/build-demo.mjs` and commit `docs/data.js` too.
+5. Open a pull request. CI also tests against MySQL and opens the real window.
 
-## Development Workflow
-1. Fork the repository and create a branch from `main`.
-2. Make focused changes following existing package boundaries (`model`, `strategy`, `security`, `repository`, `service`).
-3. Add or update JUnit 5 tests under `src/test/java/com/naafiu/cafeshop/`.
-4. Run `mvn -B test` and ensure CI passes before opening a pull request.
-
-## Code Guidelines
-- Keep database access parameterized (`PreparedStatement`) and configured via environment variables (never commit credentials).
-- Hash passwords and security answers using `PasswordHasher`.
-- Follow Java 17 conventions and clean Javadoc comments on public services and patterns.
+Keep money in `Money`, keep SQL inside `MySqlStore`, and keep colours and sizes in `styles.css`.

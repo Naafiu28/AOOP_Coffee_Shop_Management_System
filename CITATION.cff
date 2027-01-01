@@ -1,18 +1,10 @@
 cff-version: 1.2.0
-message: "If you reference this AOOP Coffee Shop Management System coursework project, please cite it as below."
-title: "Brew & Bean — AOOP Coffee Shop Management System"
-version: 1.0.0
-date-released: 2026-12-29
+message: "If you use this coursework project, please cite it as below."
+title: "Brew & Bean, a coffee shop till in JavaFX and MySQL"
+version: 2.0.0
+date-released: 2027-01-01
 authors:
   - alias: Naafiu28
 license: MIT
-repository-code: "https://github.com/Naafiu28/AOOP-Coffee-Shop-Management-System"
-keywords:
-  - java
-  - javafx
-  - aoop
-  - coffee-shop
-  - pos
-  - mysql
-  - jdbc
-  - design-patterns
+repository-code: "https://github.com/Naafiu28/AOOP_Coffee_Shop_Management_System"
+keywords: [java, javafx, oop, coffee-shop, point-of-sale, mysql, jdbc]

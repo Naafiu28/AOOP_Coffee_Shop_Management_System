@@ -1,93 +1,75 @@
--- ============================================================
--- Coffee Shop Management System — MySQL 8.0 Schema & Seed Data
--- Course: Advanced Object-Oriented Programming (AOOP)
--- ============================================================
+-- Brew & Bean, MySQL 8.0
+-- Load it once:  mysql -u root -p < sql/cafe_schema.sql
+-- The app adds the menu and the two demo accounts the first time it connects.
 
-CREATE DATABASE IF NOT EXISTS cafe_shop
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
+CREATE DATABASE IF NOT EXISTS cafe_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE cafe_shop;
 
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(60) NOT NULL UNIQUE,
-    full_name VARCHAR(120) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    role ENUM('ADMIN', 'BARISTA', 'MANAGER') NOT NULL DEFAULT 'BARISTA',
-    security_question VARCHAR(255) NOT NULL,
+    id                   INT AUTO_INCREMENT PRIMARY KEY,
+    username             VARCHAR(40)  NOT NULL UNIQUE,
+    full_name            VARCHAR(120) NOT NULL,
+    password_hash        VARCHAR(255) NOT NULL,
+    role                 ENUM ('ADMIN', 'MANAGER', 'BARISTA') NOT NULL DEFAULT 'BARISTA',
+    security_question    VARCHAR(255) NOT NULL,
     security_answer_hash VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at           TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS menu_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    prod_id VARCHAR(24) NOT NULL UNIQUE,
-    name VARCHAR(120) NOT NULL,
-    category ENUM('HOT_COFFEE', 'COLD_DRINK', 'BAKERY') NOT NULL,
-    price DECIMAL(10, 2) NOT NULL CHECK (price >= 0),
-    stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
-    status ENUM('AVAILABLE', 'UNAVAILABLE') NOT NULL DEFAULT 'AVAILABLE',
-    attribute_note VARCHAR(120) NULL,
+    prod_id    VARCHAR(24)   NOT NULL PRIMARY KEY,
+    name       VARCHAR(120)  NOT NULL,
+    category   ENUM ('HOT_COFFEE', 'COLD_DRINK', 'BAKERY') NOT NULL,
+    price      DECIMAL(10, 2) NOT NULL CHECK (price >= 0),
+    stock      INT           NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    on_sale    BOOLEAN       NOT NULL DEFAULT TRUE,
+    note       VARCHAR(120)  NOT NULL DEFAULT '',
+    recipe     VARCHAR(255)  NOT NULL DEFAULT '' COMMENT 'from the bottom of the cup up, e.g. espresso 2|milk 6|foam 1',
+    deleted_at TIMESTAMP     NULL COMMENT 'set instead of deleting the row, because old receipts refer to it',
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS orders (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    order_code VARCHAR(32) NOT NULL UNIQUE,
-    customer_name VARCHAR(120) NOT NULL,
-    discount_type VARCHAR(40) NOT NULL DEFAULT 'Standard',
-    subtotal DECIMAL(10, 2) NOT NULL,
-    discount_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    tax_amount DECIMAL(10, 2) NOT NULL,
-    total_amount DECIMAL(10, 2) NOT NULL,
-    amount_paid DECIMAL(10, 2) NOT NULL,
-    change_due DECIMAL(10, 2) NOT NULL,
-    served_by VARCHAR(60) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    order_code      VARCHAR(12)    NOT NULL UNIQUE,
+    customer_name   VARCHAR(120)   NOT NULL,
+    discount_type   VARCHAR(40)    NOT NULL,
+    subtotal        DECIMAL(10, 2) NOT NULL,
+    discount_amount DECIMAL(10, 2) NOT NULL,
+    tax_amount      DECIMAL(10, 2) NOT NULL,
+    total_amount    DECIMAL(10, 2) NOT NULL,
+    amount_paid     DECIMAL(10, 2) NOT NULL,
+    change_due      DECIMAL(10, 2) NOT NULL CHECK (change_due >= 0),
+    served_by       VARCHAR(120)   NOT NULL,
+    created_at      DATETIME       NOT NULL,
+    INDEX idx_orders_created (created_at),
+    CHECK (total_amount = subtotal - discount_amount + tax_amount),
+    CHECK (change_due = amount_paid - total_amount)
 );
 
+-- item_name and unit_price are copies on purpose: a receipt must not change when the menu does.
 CREATE TABLE IF NOT EXISTS order_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    order_id INT NOT NULL,
-    prod_id VARCHAR(24) NOT NULL,
-    item_name VARCHAR(120) NOT NULL,
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    order_id   INT            NOT NULL,
+    prod_id    VARCHAR(24)    NOT NULL,
+    item_name  VARCHAR(120)   NOT NULL,
     unit_price DECIMAL(10, 2) NOT NULL,
-    quantity INT NOT NULL CHECK (quantity > 0),
+    quantity   INT            NOT NULL CHECK (quantity > 0),
     line_total DECIMAL(10, 2) NOT NULL,
-    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-    CONSTRAINT fk_order_items_product FOREIGN KEY (prod_id) REFERENCES menu_items(prod_id) ON DELETE RESTRICT
+    CHECK (line_total = unit_price * quantity),
+    FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+    FOREIGN KEY (prod_id) REFERENCES menu_items (prod_id)
 );
 
--- Sample menu seed data
-INSERT INTO menu_items (prod_id, name, category, price, stock, status, attribute_note) VALUES
-    ('CF-101', 'Classic Espresso',     'HOT_COFFEE', 3.00, 50, 'AVAILABLE', 'Double Shot'),
-    ('CF-102', 'Caffe Latte',          'HOT_COFFEE', 4.50, 45, 'AVAILABLE', 'Steamed Milk'),
-    ('CF-103', 'Cappuccino',           'HOT_COFFEE', 4.25, 40, 'AVAILABLE', 'Foamed Milk'),
-    ('CF-104', 'Caramel Macchiato',    'HOT_COFFEE', 5.00, 35, 'AVAILABLE', 'Vanilla & Caramel'),
-    ('CD-201', 'Iced Americano',       'COLD_DRINK', 3.75, 40, 'AVAILABLE', 'Chilled 16oz'),
-    ('CD-202', 'Matcha Iced Latte',    'COLD_DRINK', 5.25, 30, 'AVAILABLE', 'Ceremonial Matcha'),
-    ('CD-203', 'Cold Brew Tonic',      'COLD_DRINK', 4.75, 25, 'AVAILABLE', 'Citrus Peel'),
-    ('BK-301', 'Butter Croissant',     'BAKERY',     3.50, 28, 'AVAILABLE', 'Baked Fresh'),
-    ('BK-302', 'Chocolate Muffin',     'BAKERY',     3.25, 32, 'AVAILABLE', 'Dark Chocolate'),
-    ('BK-303', 'Blueberry Cheesecake', 'BAKERY',     5.50, 18, 'AVAILABLE', 'Chilled Slice')
-ON DUPLICATE KEY UPDATE name = VALUES(name);
-
--- Useful summary views for dashboard KPIs
 CREATE OR REPLACE VIEW v_daily_sales AS
-SELECT
-    DATE(created_at) AS sale_date,
-    COUNT(*) AS total_orders,
-    SUM(total_amount) AS daily_revenue
-FROM orders
-GROUP BY DATE(created_at);
+SELECT DATE(o.created_at) AS sale_date, COUNT(*) AS total_orders, SUM(o.total_amount) AS takings, SUM(i.units) AS units_sold
+FROM orders o
+         JOIN (SELECT order_id, SUM(quantity) AS units FROM order_items GROUP BY order_id) i ON i.order_id = o.id
+GROUP BY DATE(o.created_at);
 
 CREATE OR REPLACE VIEW v_top_products AS
-SELECT
-    prod_id,
-    item_name,
-    SUM(quantity) AS total_units_sold,
-    SUM(line_total) AS total_sales
-FROM order_items
-GROUP BY prod_id, item_name
-ORDER BY total_units_sold DESC;
+SELECT i.prod_id, MAX(m.name) AS name, MAX(m.category) AS category, SUM(i.quantity) AS units_sold, SUM(i.line_total) AS sales_before_discount
+FROM order_items i
+         JOIN menu_items m ON m.prod_id = i.prod_id
+GROUP BY i.prod_id
+ORDER BY units_sold DESC;

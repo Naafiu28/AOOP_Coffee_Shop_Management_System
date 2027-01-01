@@ -1,12 +1,6 @@
-## Summary
-Briefly describe what this pull request changes.
+## What changes, and why
 
-## Type of Change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor / OOP pattern improvement
-- [ ] Documentation / SQL schema update
-
-## Verification
-- [ ] `mvn -B test` passes locally or in CI
-- [ ] No hardcoded secrets or credentials added
+## How it was checked
+- [ ] `mvn test`
+- [ ] `node --test tests/*.test.mjs`
+- [ ] No passwords or connection details in the change
