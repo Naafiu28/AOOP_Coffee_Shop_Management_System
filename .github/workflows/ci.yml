@@ -36,9 +36,6 @@ jobs:
           CAFE_TEST_DB_USER: root
           CAFE_TEST_DB_PASSWORD: cafe
           CAFE_SCREENS: target/screens
-      - name: TEMP print pictures
-        if: always()
-        run: for f in target/screens/*.png; do echo "PNGSTART $(basename $f)"; base64 -w 4000 $f; echo PNGEND; done
       - name: Keep the pictures of the window
         if: always()
         uses: actions/upload-artifact@v4
