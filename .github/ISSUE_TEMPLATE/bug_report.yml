@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in the Coffee Shop Management System
+description: Report a bug in the till
 labels: [ bug ]
 body:
   - type: textarea
@@ -14,8 +14,8 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Open POS tab
-        2. Add item to cart
+        1. Open the Counter tab
+        2. Tap a Caffe Latte
         3. ...
     validations:
       required: true

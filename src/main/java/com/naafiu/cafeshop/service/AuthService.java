@@ -1,60 +1,59 @@
 package com.naafiu.cafeshop.service;
 
 import com.naafiu.cafeshop.model.User;
-import com.naafiu.cafeshop.repository.UserRepository;
 import com.naafiu.cafeshop.security.PasswordHasher;
+import com.naafiu.cafeshop.store.Store;
+import java.util.Locale;
 import java.util.Optional;
 
 public class AuthService {
-    private final UserRepository userRepository;
+    private final Store store;
 
-    public AuthService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public AuthService(Store store) {
+        this.store = store;
     }
 
     public Optional<User> login(String username, String password) {
-        if (username == null || password == null || username.isBlank()) {
-            return Optional.empty();
-        }
-        return userRepository.findByUsername(username)
-                .filter(u -> PasswordHasher.verify(password, u.getPasswordHash()));
-    }
-
-    public User register(String username, String fullName, String password, String question, String answer) {
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("Username is required");
-        }
-        if (password == null || password.length() < 6) {
-            throw new IllegalArgumentException("Password must be at least 6 characters");
-        }
-        if (userRepository.findByUsername(username).isPresent()) {
-            throw new IllegalStateException("Username already exists: " + username);
-        }
-        User user = new User(
-                username,
-                fullName == null || fullName.isBlank() ? username : fullName,
-                PasswordHasher.hash(password),
-                User.Role.BARISTA,
-                question == null || question.isBlank() ? "Default security question" : question,
-                PasswordHasher.hash((answer == null ? "" : answer).trim().toLowerCase())
-        );
-        userRepository.save(user);
+        Optional<User> user = store.findUser(username).filter(u -> PasswordHasher.verify(password, u.passwordHash()));
+        user.filter(u -> PasswordHasher.isOutdated(u.passwordHash())).ifPresent(u -> store.saveUser(u.withPassword(PasswordHasher.hash(password))));
         return user;
     }
 
-    public boolean resetPassword(String username, String securityAnswer, String newPassword) {
-        if (newPassword == null || newPassword.length() < 6) {
-            return false;
+    /** New accounts are always baristas. An admin can raise the role later. */
+    public User register(String username, String fullName, String password, String question, String answer) {
+        if (username == null || !username.trim().matches("[A-Za-z0-9._-]{3,40}")) {
+            throw new IllegalArgumentException("Choose a username of 3 to 40 letters, digits, dots or dashes.");
         }
-        Optional<User> opt = userRepository.findByUsername(username);
-        if (opt.isEmpty()) return false;
-        User user = opt.get();
-        String normalized = (securityAnswer == null ? "" : securityAnswer).trim().toLowerCase();
-        if (!PasswordHasher.verify(normalized, user.getSecurityAnswerHash())) {
-            return false;
+        checkPassword(password);
+        if (question == null || question.isBlank() || normal(answer).length() < 2) {
+            throw new IllegalArgumentException("Write a security question and its answer. They are the only way to reset your password.");
         }
-        user.setPasswordHash(PasswordHasher.hash(newPassword));
-        userRepository.save(user);
-        return true;
+        if (store.findUser(username).isPresent()) {
+            throw new IllegalStateException("The username " + username.trim() + " is taken.");
+        }
+        User user = new User(username, fullName == null || fullName.isBlank() ? username : fullName, PasswordHasher.hash(password), User.Role.BARISTA, question.trim(), PasswordHasher.hash(normal(answer)));
+        store.saveUser(user);
+        return user;
+    }
+
+    public Optional<String> questionFor(String username) {
+        return store.findUser(username).map(User::question);
+    }
+
+    public boolean resetPassword(String username, String answer, String newPassword) {
+        checkPassword(newPassword);
+        Optional<User> user = store.findUser(username).filter(u -> !normal(answer).isEmpty() && PasswordHasher.verify(normal(answer), u.answerHash()));
+        user.ifPresent(u -> store.saveUser(u.withPassword(PasswordHasher.hash(newPassword))));
+        return user.isPresent();
+    }
+
+    private static void checkPassword(String password) {
+        if (password == null || password.length() < 6) {
+            throw new IllegalArgumentException("The password needs at least 6 characters.");
+        }
+    }
+
+    private static String normal(String answer) {
+        return answer == null ? "" : answer.trim().toLowerCase(Locale.ROOT);
     }
 }

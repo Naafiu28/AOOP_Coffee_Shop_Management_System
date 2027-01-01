@@ -1,11 +1,8 @@
 package com.naafiu.cafeshop.model;
 
-public class BakeryItem extends MenuItem {
-    private final String freshnessNote;
-
-    public BakeryItem(String productId, String name, double price, int stock, boolean available, String freshnessNote) {
-        super(productId, name, price, stock, available);
-        this.freshnessNote = freshnessNote == null ? "Baked Fresh" : freshnessNote;
+public final class BakeryItem extends MenuItem {
+    public BakeryItem(String id, String name, Money price, int stock, boolean onSale, String note) {
+        super(id, name, price, stock, onSale, note);
     }
 
     @Override
@@ -14,11 +11,12 @@ public class BakeryItem extends MenuItem {
     }
 
     @Override
-    public String getPreparationNote() {
-        return "Warm on request • " + freshnessNote;
+    public String getPreparation() {
+        return "Ask if it should be warmed, then plate it.";
     }
 
-    public String getFreshnessNote() {
-        return freshnessNote;
+    @Override
+    public String getRecipe() {
+        return "";
     }
 }

@@ -1,16 +1,15 @@
-# Maven & Java
+# Build output
 target/
 *.class
 *.jar
-*.war
 *.log
 
-# Local env & receipts
+# Your own settings and receipts
+cafe.properties
 .env
-.env.local
 receipts/
 
-# IDEs & OS
+# Editors
 .idea/
 .vscode/
 *.iml

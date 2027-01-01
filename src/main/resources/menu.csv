@@ -1,0 +1,11 @@
+id,category,name,price,stock,note,recipe
+CF-101,HOT_COFFEE,Classic Espresso,3.00,50,Double shot,espresso 2
+CF-102,HOT_COFFEE,Caffe Latte,4.50,45,Mostly steamed milk,espresso 2|milk 6|foam 1
+CF-103,HOT_COFFEE,Cappuccino,4.25,40,Equal thirds,espresso 3|milk 3|foam 3
+CF-104,HOT_COFFEE,Caramel Macchiato,5.00,35,Vanilla and caramel,vanilla 1|milk 5|espresso 2|foam 1|caramel 0.5
+CD-201,COLD_DRINK,Iced Americano,3.75,40,16 oz over ice,water 5|espresso 2
+CD-202,COLD_DRINK,Iced Matcha Latte,5.25,30,Whisked matcha,milk 5|matcha 2
+CD-203,COLD_DRINK,Cold Brew Tonic,4.75,25,With citrus peel,tonic 4|coldbrew 3
+BK-301,BAKERY,Butter Croissant,3.50,28,Baked this morning,
+BK-302,BAKERY,Chocolate Muffin,3.25,32,Dark chocolate,
+BK-303,BAKERY,Blueberry Cheesecake,5.50,18,Served chilled,
