@@ -33,6 +33,7 @@ public final class Paper extends VBox {
         print.getStyleClass().add("receipt");
         print.setMinHeight(Region.USE_PREF_SIZE);
         Label saved = Kit.text("");
+        saved.managedProperty().bind(saved.textProperty().isNotEmpty());
         return new VBox(12, print, Kit.secondButton("Save receipt", () -> {
             try {
                 Path file = Receipt.save(order, Stores.HOME.resolve("receipts"));

@@ -83,7 +83,7 @@ public class MySqlStore implements Store {
 
     @Override
     public List<MenuItem> menu() {
-        return query("SELECT * FROM menu_items WHERE deleted_at IS NULL ORDER BY prod_id", ps -> {}, MySqlStore::item);
+        return query("SELECT * FROM menu_items WHERE deleted_at IS NULL ORDER BY category, prod_id", ps -> {}, MySqlStore::item);
     }
 
     @Override

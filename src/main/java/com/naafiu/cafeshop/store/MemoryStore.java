@@ -4,6 +4,7 @@ import com.naafiu.cafeshop.model.MenuItem;
 import com.naafiu.cafeshop.model.Order;
 import com.naafiu.cafeshop.model.User;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -21,7 +22,7 @@ public class MemoryStore implements Store {
         return text == null ? "" : text.trim().toUpperCase(Locale.ROOT);
     }
 
-    @Override public List<MenuItem> menu() { return List.copyOf(items.values()); }
+    @Override public List<MenuItem> menu() { return items.values().stream().sorted(Comparator.comparing(MenuItem::getCategory).thenComparing(MenuItem::getId)).toList(); }
 
     @Override public Optional<MenuItem> findItem(String id) { return Optional.ofNullable(items.get(key(id))); }
 
