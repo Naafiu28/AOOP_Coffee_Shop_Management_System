@@ -1,24 +1,57 @@
-name: Java CI (Maven & JUnit 5)
+name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+
+permissions:
+  contents: read
 
 jobs:
-  build-and-test:
+  app:
+    name: Java app, with a real MySQL server and a real window
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: cafe
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pcafe" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Load the schema
+        run: mysql -h 127.0.0.1 -uroot -pcafe < sql/cafe_schema.sql
+      - name: Test and package
+        run: xvfb-run -a mvn -B package
+        env:
+          CAFE_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/cafe_shop
+          CAFE_TEST_DB_USER: root
+          CAFE_TEST_DB_PASSWORD: cafe
+          CAFE_SCREENS: target/screens
+      - name: TEMP print pictures
+        if: always()
+        run: for f in target/screens/*.png; do echo "PNGSTART $(basename $f)"; base64 -w 4000 $f; echo PNGEND; done
+      - name: Keep the pictures of the window
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: target/screens
+
+  demo:
+    name: Web demo gives the same prices
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17 (Temurin)
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: 'maven'
-
-      - name: Compile and run JUnit 5 test suite
-        run: mvn -B test
+          node-version: "22"
+      - run: node --test tests/*.test.mjs

@@ -1,100 +1,73 @@
 package com.naafiu.cafeshop.model;
 
 /**
- * Abstract base class representing any sellable item on the cafe menu.
- * Demonstrates encapsulation and polymorphism across drink and bakery subclasses.
+ * Anything the cafe sells. Subclasses decide how it is prepared and served.
+ * Items are immutable: editing one creates a new object, so open orders never change under the barista's hands.
  */
-public abstract class MenuItem {
-    private final String productId;
-    private String name;
-    private double price;
-    private int stock;
-    private boolean available;
+public abstract sealed class MenuItem permits Drink, BakeryItem {
+    private final String id;
+    private final String name;
+    private final Money price;
+    private final int stock;
+    private final boolean onSale;
+    private final String note;
 
-    protected MenuItem(String productId, String name, double price, int stock, boolean available) {
-        if (productId == null || productId.isBlank()) {
-            throw new IllegalArgumentException("Product ID must not be empty");
-        }
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name must not be empty");
-        }
-        if (price < 0) {
-            throw new IllegalArgumentException("Price cannot be negative");
+    protected MenuItem(String id, String name, Money price, int stock, boolean onSale, String note) {
+        this.id = required(id, "Product code").toUpperCase(java.util.Locale.ROOT);
+        this.name = required(name, "Name");
+        if (price == null || price.isNegative()) {
+            throw new IllegalArgumentException("Price cannot be negative.");
         }
         if (stock < 0) {
-            throw new IllegalArgumentException("Stock cannot be negative");
+            throw new IllegalArgumentException("Stock cannot be negative.");
         }
-        this.productId = productId.trim();
-        this.name = name.trim();
         this.price = price;
         this.stock = stock;
-        this.available = available;
+        this.onSale = onSale;
+        this.note = note == null ? "" : note.trim();
+    }
+
+    /** Builds the right subclass for a category. */
+    public static MenuItem create(MenuCategory category, String id, String name, Money price, int stock, boolean onSale, String note, String recipe) {
+        return switch (category) {
+            case HOT_COFFEE -> new HotCoffee(id, name, price, stock, onSale, note, Layer.parse(recipe));
+            case COLD_DRINK -> new ColdDrink(id, name, price, stock, onSale, note, Layer.parse(recipe));
+            case BAKERY -> new BakeryItem(id, name, price, stock, onSale, note);
+        };
     }
 
     public abstract MenuCategory getCategory();
 
-    public abstract String getPreparationNote();
+    /** What the barista should do, different for every kind of item. */
+    public abstract String getPreparation();
 
-    public String getProductId() {
-        return productId;
+    public abstract String getRecipe();
+
+    public MenuItem withStock(int newStock) {
+        return create(getCategory(), id, name, price, newStock, onSale, note, getRecipe());
     }
 
-    public String getName() {
-        return name;
-    }
+    public String getId() { return id; }
+    public String getName() { return name; }
+    public Money getPrice() { return price; }
+    public int getStock() { return stock; }
+    public boolean isOnSale() { return onSale; }
+    public String getNote() { return note; }
 
-    public void setName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name must not be empty");
-        }
-        this.name = name.trim();
-    }
-
-    public double getPrice() {
-        return price;
-    }
-
-    public void setPrice(double price) {
-        if (price < 0) {
-            throw new IllegalArgumentException("Price cannot be negative");
-        }
-        this.price = price;
-    }
-
-    public int getStock() {
-        return stock;
-    }
-
-    public void setStock(int stock) {
-        if (stock < 0) {
-            throw new IllegalArgumentException("Stock cannot be negative");
-        }
-        this.stock = stock;
-    }
-
-    public void decrementStock(int quantity) {
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("Quantity must be positive");
-        }
-        if (quantity > stock) {
-            throw new IllegalStateException("Insufficient stock for " + name + " (available: " + stock + ")");
-        }
-        this.stock -= quantity;
-        if (this.stock == 0) {
-            this.available = false;
-        }
-    }
-
+    /** Can be sold right now. Selling out does not switch the item off, so restocking is enough to bring it back. */
     public boolean isAvailable() {
-        return available && stock > 0;
+        return onSale && stock > 0;
     }
 
-    public void setAvailable(boolean available) {
-        this.available = available;
+    private static String required(String value, String label) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(label + " is required.");
+        }
+        return value.trim();
     }
 
     @Override
     public String toString() {
-        return String.format("%s - %s ($%.2f)", productId, name, price);
+        return id + " " + name + " " + price;
     }
 }

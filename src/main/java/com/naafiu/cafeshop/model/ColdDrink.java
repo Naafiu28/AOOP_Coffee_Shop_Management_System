@@ -1,11 +1,10 @@
 package com.naafiu.cafeshop.model;
 
-public class ColdDrink extends MenuItem {
-    private final String sizeNote;
+import java.util.List;
 
-    public ColdDrink(String productId, String name, double price, int stock, boolean available, String sizeNote) {
-        super(productId, name, price, stock, available);
-        this.sizeNote = sizeNote == null ? "Chilled 16oz" : sizeNote;
+public final class ColdDrink extends Drink {
+    public ColdDrink(String id, String name, Money price, int stock, boolean onSale, String note, List<Layer> layers) {
+        super(id, name, price, stock, onSale, note, layers);
     }
 
     @Override
@@ -14,11 +13,7 @@ public class ColdDrink extends MenuItem {
     }
 
     @Override
-    public String getPreparationNote() {
-        return "Serve over ice • " + sizeNote;
-    }
-
-    public String getSizeNote() {
-        return sizeNote;
+    public String getPreparation() {
+        return "Fill the glass with ice first, then pour slowly.";
     }
 }

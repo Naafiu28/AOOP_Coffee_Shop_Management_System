@@ -1,35 +1,34 @@
 package com.naafiu.cafeshop.model;
 
-public class User {
-    public enum Role { ADMIN, MANAGER, BARISTA }
+import java.util.Locale;
 
-    private final String username;
-    private final String fullName;
-    private String passwordHash;
-    private final Role role;
-    private final String securityQuestion;
-    private final String securityAnswerHash;
+public record User(String username, String fullName, String passwordHash, Role role, String question, String answerHash) {
+    public enum Role {
+        ADMIN("Admin"), MANAGER("Manager"), BARISTA("Barista");
 
-    public User(
-            String username,
-            String fullName,
-            String passwordHash,
-            Role role,
-            String securityQuestion,
-            String securityAnswerHash) {
-        this.username = username.trim().toLowerCase();
-        this.fullName = fullName.trim();
-        this.passwordHash = passwordHash;
-        this.role = role;
-        this.securityQuestion = securityQuestion.trim();
-        this.securityAnswerHash = securityAnswerHash;
+        private final String label;
+
+        Role(String label) {
+            this.label = label;
+        }
+
+        /** Baristas sell. Only managers and admins change the menu or see the takings. */
+        public boolean canManage() {
+            return this != BARISTA;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
     }
 
-    public String getUsername() { return username; }
-    public String getFullName() { return fullName; }
-    public String getPasswordHash() { return passwordHash; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
-    public Role getRole() { return role; }
-    public String getSecurityQuestion() { return securityQuestion; }
-    public String getSecurityAnswerHash() { return securityAnswerHash; }
+    public User {
+        username = username.trim().toLowerCase(Locale.ROOT);
+        fullName = fullName.trim();
+    }
+
+    public User withPassword(String newHash) {
+        return new User(username, fullName, newHash, role, question, answerHash);
+    }
 }
