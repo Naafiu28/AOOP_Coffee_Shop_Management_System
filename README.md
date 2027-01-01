@@ -71,7 +71,7 @@ docs/                             the web demo (no build step, plain JavaScript)
 
 After editing `menu.csv` or `drawings.txt`, run `node scripts/build-demo.mjs` to update the web demo.
 
-To publish a release, set the version in `pom.xml`, then open **Actions > Release > Run workflow**.
+To publish a release, set a new version in `pom.xml` and merge it to `main`. GitHub packages the apps and releases them.
 
 ## Credits
 
