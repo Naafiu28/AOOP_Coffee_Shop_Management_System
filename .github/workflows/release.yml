@@ -1,9 +1,12 @@
 name: Release
 
 # Packages the app for Windows, macOS and Linux with Java inside, and publishes the files as a release.
-# To release: Actions > Release > Run workflow. The version comes from pom.xml.
+# A new version in pom.xml is released as soon as it reaches main. Releases that exist are left alone.
 # Pull requests that touch the packaging build and start the apps too, without publishing anything.
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/release.yml", "packaging/**", "pom.xml"]
   workflow_dispatch:
   pull_request:
     paths: [".github/workflows/release.yml", "packaging/**", "pom.xml"]
@@ -61,7 +64,7 @@ jobs:
           path: target/${{ matrix.file }}
 
   publish:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     needs: package
     runs-on: ubuntu-latest
     steps:
@@ -72,6 +75,7 @@ jobs:
           merge-multiple: true
       - run: |
           version=$(sed -n 's:^    <version>\(.*\)</version>:\1:p' pom.xml)
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is out already"; exit 0; fi
           gh release create "v$version" files/* --target "$GITHUB_SHA" --title "Brew & Bean $version" --notes-file packaging/release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
