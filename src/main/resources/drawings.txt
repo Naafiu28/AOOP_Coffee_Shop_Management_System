@@ -1,0 +1,35 @@
+# Shapes on a 120 x 120 grid, shared by the desktop app and the web demo.
+# "inside" is the part of a cup that liquid can fill, between the two numbers (top and bottom).
+# drawing | role | fill | line width | path
+mug|inside 40 106|enamel|0|M26 32 L30 97 Q31 106 40 106 L74 106 Q83 106 84 97 L88 32 Z
+mug|line|none|3.5|M88 46 C113 42 113 82 86 80
+mug|line|none|3.5|M25 32 L29 97 Q30 107 40 107 L74 107 Q84 107 85 97 L89 32
+mug|line|none|6|M21 31 L93 31
+glass|inside 30 110|enamel|0|M33 16 L39 102 Q40 110 48 110 L74 110 Q82 110 83 102 L89 16 Z
+glass|shape|cobalt|0|M68 2 L74 2 L71 34 L65 34 Z
+glass|ice|ice|1.5|M42 32 L58 28 L62 44 L46 48 Z
+glass|ice|ice|1.5|M64 40 L80 42 L78 58 L62 56 Z
+glass|ice|ice|1.5|M44 54 L59 56 L57 71 L42 69 Z
+glass|line|none|3.5|M32 16 L38 102 Q39 111 48 111 L74 111 Q83 111 84 102 L90 16
+croissant|shape|crust|3.5|M12 99 C10 67 34 45 60 45 C86 45 110 67 108 99 C108 107 98 109 94 102 C88 87 76 81 60 81 C44 81 32 87 26 102 C22 109 12 107 12 99 Z
+croissant|line|none|3|M44 48 C38 59 38 71 42 84
+croissant|line|none|3|M76 48 C82 59 82 71 78 84
+croissant|line|none|3|M22 69 C26 77 30 85 33 92
+croissant|line|none|3|M98 69 C94 77 90 85 87 92
+muffin|shape|paper|3.5|M30 66 L38 106 L82 106 L90 66 Z
+muffin|line|none|2.5|M46 70 L50 104
+muffin|line|none|2.5|M60 70 L60 104
+muffin|line|none|2.5|M74 70 L70 104
+muffin|shape|cocoa|3.5|M26 68 C14 62 20 46 32 46 C34 26 86 26 88 46 C100 46 106 62 94 68 Z
+muffin|shape|milk|0|M44 46 L50 42 L52 48 L46 51 Z
+muffin|shape|milk|0|M66 38 L73 40 L70 46 L64 44 Z
+muffin|shape|milk|0|M72 54 L79 52 L80 58 L74 60 Z
+cake|shape|cream|3.5|M14 66 L104 46 L104 92 L14 100 Z
+cake|shape|berry|3.5|M14 66 L104 46 C88 30 62 30 46 40 Z
+cake|shape|crust|3.5|M14 90 L104 80 L104 96 L14 106 Z
+cake|shape|berryDark|0|M52 48 A5 5 0 1 0 62 48 A5 5 0 1 0 52 48 Z
+cake|shape|berryDark|0|M72 42 A5 5 0 1 0 82 42 A5 5 0 1 0 72 42 Z
+bun|shape|crust|3.5|M16 78 C16 48 36 34 60 34 C84 34 104 48 104 78 C104 90 96 94 86 94 L34 94 C24 94 16 90 16 78 Z
+bun|line|none|3|M40 50 L48 62
+bun|line|none|3|M60 46 L66 60
+bun|line|none|3|M80 50 L84 62

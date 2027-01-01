@@ -1,135 +1,94 @@
 package com.naafiu.cafeshop.service;
 
 import com.naafiu.cafeshop.model.MenuItem;
+import com.naafiu.cafeshop.model.Money;
 import com.naafiu.cafeshop.model.Order;
 import com.naafiu.cafeshop.model.OrderItem;
-import com.naafiu.cafeshop.repository.MenuRepository;
-import com.naafiu.cafeshop.repository.OrderRepository;
-import com.naafiu.cafeshop.strategy.DiscountStrategy;
-import com.naafiu.cafeshop.strategy.NoDiscount;
+import com.naafiu.cafeshop.model.User;
+import com.naafiu.cafeshop.pricing.Bill;
+import com.naafiu.cafeshop.pricing.Discount;
+import com.naafiu.cafeshop.store.Store;
+import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.stream.Collectors;
 
-/**
- * Core POS, inventory, and dashboard analytics service.
- */
+/** Selling, the menu, and the day's figures. */
 public class CafeService {
-    public static final double TAX_RATE = 0.05;
+    private static final String CODE_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // no 0/O or 1/I, easier to call out
+    private final Store store;
+    private final Clock clock;
+    private final SecureRandom random = new SecureRandom();
 
-    private final MenuRepository menuRepository;
-    private final OrderRepository orderRepository;
-
-    public CafeService(MenuRepository menuRepository, OrderRepository orderRepository) {
-        this.menuRepository = menuRepository;
-        this.orderRepository = orderRepository;
+    public CafeService(Store store, Clock clock) {
+        this.store = store;
+        this.clock = clock;
     }
 
-    public List<MenuItem> listMenu() {
-        return menuRepository.findAll();
+    public CafeService(Store store) {
+        this(store, Clock.systemDefaultZone());
     }
 
-    public void saveMenuItem(MenuItem item) {
-        menuRepository.save(item);
+    public List<MenuItem> menu() { return store.menu(); }
+
+    public List<Order> orders() { return store.orders(); }
+
+    public void saveItem(User by, MenuItem item) {
+        requireManager(by);
+        store.saveItem(item);
     }
 
-    public boolean deleteMenuItem(String productId) {
-        return menuRepository.deleteByProductId(productId);
+    public void deleteItem(User by, String id) {
+        requireManager(by);
+        store.deleteItem(id);
     }
 
-    public List<Order> listOrders() {
-        return orderRepository.findAll();
-    }
-
-    public Order placeOrder(
-            String customerName,
-            String servedBy,
-            List<OrderItem> cartItems,
-            DiscountStrategy discountStrategy,
-            double amountPaid) {
-        if (cartItems == null || cartItems.isEmpty()) {
-            throw new IllegalArgumentException("Cart cannot be empty");
+    private static void requireManager(User by) {
+        if (by == null || !by.role().canManage()) {
+            throw new IllegalStateException("Only a manager can change the menu.");
         }
-        DiscountStrategy strategy = discountStrategy == null ? new NoDiscount() : discountStrategy;
+    }
 
-        double subtotal = round2(cartItems.stream().mapToDouble(OrderItem::getLineTotal).sum());
-        double discount = round2(strategy.computeDiscount(subtotal));
-        double taxable = Math.max(0.0, subtotal - discount);
-        double tax = round2(taxable * TAX_RATE);
-        double total = round2(taxable + tax);
-
-        if (amountPaid + 1e-6 < total) {
-            throw new IllegalArgumentException(String.format("Insufficient payment: paid $%.2f, total $%.2f", amountPaid, total));
+    /** Takes the stock and writes the order together. If either fails, neither happens. */
+    public Order checkout(Cart cart, Discount discount, Money paid, String customer, User servedBy) {
+        if (cart.isEmpty()) {
+            throw new IllegalArgumentException("Add something to the order first.");
         }
-
-        // Verify combined quantities per product and decrement stock atomically
-        Map<String, Integer> requiredByProduct = new LinkedHashMap<>();
-        for (OrderItem line : cartItems) {
-            requiredByProduct.merge(line.getProductId(), line.getQuantity(), Integer::sum);
+        List<OrderItem> lines = cart.lines();
+        Bill bill = Bill.of(lines, discount, paid);
+        if (!bill.isCovered()) {
+            throw new IllegalArgumentException("The customer still owes " + Money.ZERO.minus(bill.change()) + ".");
         }
-        for (Map.Entry<String, Integer> entry : requiredByProduct.entrySet()) {
-            MenuItem managed = menuRepository.findByProductId(entry.getKey())
-                    .orElseThrow(() -> new IllegalStateException("Product not found: " + entry.getKey()));
-            if (managed.getStock() < entry.getValue()) {
-                throw new IllegalStateException("Insufficient stock for " + managed.getName());
+        Order order = new Order(newCode(), customer == null || customer.isBlank() ? "Walk-in" : customer.trim(), servedBy.fullName(), lines, bill, LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS));
+        return store.inTransaction(() -> {
+            for (OrderItem line : lines) {
+                if (!store.takeStock(line.productId(), line.quantity())) {
+                    throw new IllegalStateException("There is not enough " + line.name() + " left.");
+                }
             }
-        }
-        for (Map.Entry<String, Integer> entry : requiredByProduct.entrySet()) {
-            MenuItem managed = menuRepository.findByProductId(entry.getKey()).orElseThrow();
-            managed.decrementStock(entry.getValue());
-            menuRepository.save(managed);
-        }
-
-        String code = "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        Order order = new Order(
-                code,
-                customerName == null || customerName.isBlank() ? "Walk-in Guest" : customerName.trim(),
-                servedBy == null || servedBy.isBlank() ? "system" : servedBy.trim(),
-                strategy.getLabel(),
-                cartItems,
-                subtotal,
-                discount,
-                tax,
-                total,
-                round2(amountPaid),
-                round2(amountPaid - total),
-                LocalDateTime.now()
-        );
-        orderRepository.save(order);
-        return order;
+            store.saveOrder(order);
+            return order;
+        });
     }
 
-    public int getTotalOrdersToday() {
-        LocalDate today = LocalDate.now();
-        return (int) orderRepository.findAll().stream()
-                .filter(o -> o.getCreatedAt().toLocalDate().equals(today))
-                .count();
+    private String newCode() {
+        return random.ints(5, 0, CODE_LETTERS.length()).mapToObj(i -> String.valueOf(CODE_LETTERS.charAt(i))).collect(Collectors.joining());
     }
 
-    public double getDailyIncome() {
-        LocalDate today = LocalDate.now();
-        return round2(orderRepository.findAll().stream()
-                .filter(o -> o.getCreatedAt().toLocalDate().equals(today))
-                .mapToDouble(Order::getTotalAmount)
-                .sum());
-    }
+    public record Sold(String name, int units, Money takings) {}
 
-    public double getTotalIncome() {
-        return round2(orderRepository.findAll().stream()
-                .mapToDouble(Order::getTotalAmount)
-                .sum());
-    }
+    public record Day(LocalDate date, int orders, int units, Money takings, List<Sold> best) {}
 
-    public int getTotalUnitsSold() {
-        return orderRepository.findAll().stream()
-                .mapToInt(Order::getTotalUnits)
-                .sum();
-    }
-
-    private static double round2(double value) {
-        return Math.round(value * 100.0) / 100.0;
+    public Day today() {
+        LocalDate date = LocalDate.now(clock);
+        List<Order> list = orders().stream().filter(o -> o.paidAt().toLocalDate().equals(date)).toList();
+        List<Sold> best = list.stream().flatMap(o -> o.items().stream())
+                .collect(Collectors.toMap(OrderItem::name, l -> new Sold(l.name(), l.quantity(), l.lineTotal()), (a, b) -> new Sold(a.name(), a.units() + b.units(), a.takings().plus(b.takings()))))
+                .values().stream().sorted(Comparator.comparingInt(Sold::units).reversed().thenComparing(Sold::name)).toList();
+        return new Day(date, list.size(), list.stream().mapToInt(Order::units).sum(), list.stream().map(o -> o.bill().total()).reduce(Money.ZERO, Money::plus), best);
     }
 }

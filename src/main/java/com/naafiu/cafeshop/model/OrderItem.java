@@ -1,41 +1,18 @@
 package com.naafiu.cafeshop.model;
 
-public class OrderItem {
-    private final MenuItem item;
-    private final int quantity;
-
-    public OrderItem(MenuItem item, int quantity) {
-        if (item == null) {
-            throw new IllegalArgumentException("Menu item cannot be null");
+/** One line on a receipt. It keeps the name and price of that moment, so later price changes do not rewrite history. */
+public record OrderItem(String productId, String name, Money unitPrice, int quantity) {
+    public OrderItem {
+        if (quantity < 1) {
+            throw new IllegalArgumentException("Quantity must be at least 1.");
         }
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("Quantity must be at least 1");
-        }
-        this.item = item;
-        this.quantity = quantity;
     }
 
-    public MenuItem getItem() {
-        return item;
+    public static OrderItem of(MenuItem item, int quantity) {
+        return new OrderItem(item.getId(), item.getName(), item.getPrice(), quantity);
     }
 
-    public String getProductId() {
-        return item.getProductId();
-    }
-
-    public String getItemName() {
-        return item.getName();
-    }
-
-    public double getUnitPrice() {
-        return item.getPrice();
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public double getLineTotal() {
-        return Math.round(item.getPrice() * quantity * 100.0) / 100.0;
+    public Money lineTotal() {
+        return unitPrice.times(quantity);
     }
 }
