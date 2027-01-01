@@ -4,7 +4,7 @@ A till for a small coffee shop. Staff tap drinks and pastries, take the cash and
 
 ![The counter screen: cups on three shelves with prices, and the open order on a strip of till paper](assets/counter.webp)
 
-**[Try it in your browser](https://naafiu28.github.io/AOOP_Coffee_Shop_Management_System/)** or **[download it for Windows, macOS or Linux](https://github.com/Naafiu28/AOOP_Coffee_Shop_Management_System/releases/latest)**. The downloads have Java inside, so there is nothing else to install.
+**[Try it in your browser](https://naafiu28.github.io/AOOP_Coffee_Shop_Management_System/)**
 
 [![CI](https://github.com/Naafiu28/AOOP_Coffee_Shop_Management_System/actions/workflows/ci.yml/badge.svg)](https://github.com/Naafiu28/AOOP_Coffee_Shop_Management_System/actions/workflows/ci.yml)
 
@@ -21,9 +21,9 @@ A till for a small coffee shop. Staff tap drinks and pastries, take the cash and
 | ![A paid order with its receipt](assets/receipt.webp) | ![Takings and best sellers of the day](assets/today.webp) |
 | ![Editing a recipe, with the cup redrawn live](assets/menu.webp) | ![The sign-in screen with a labelled caramel macchiato](assets/sign-in.webp) |
 
-## Run it from the source
+## Run it
 
-You need JDK 17 or newer and Maven.
+You need JDK 17 or newer and Maven. From version 2 on, each [release](https://github.com/Naafiu28/AOOP_Coffee_Shop_Management_System/releases) also has ready-made apps for Windows, macOS and Linux with Java inside.
 
 ```bash
 git clone https://github.com/Naafiu28/AOOP_Coffee_Shop_Management_System.git
@@ -70,6 +70,8 @@ docs/                             the web demo (no build step, plain JavaScript)
 `mvn test` runs the unit tests. On every push, GitHub Actions also loads the schema into a real MySQL 8 server and runs the storage tests there, including twenty tills trying to sell the last five slices of cheesecake. It then opens the real window and works through a sale by itself. `node --test tests/*.test.mjs` checks that the web demo gives the same prices and prints the same receipt as the Java app.
 
 After editing `menu.csv` or `drawings.txt`, run `node scripts/build-demo.mjs` to update the web demo.
+
+To publish a release, set the version in `pom.xml`, then open **Actions > Release > Run workflow**.
 
 ## Credits
 
