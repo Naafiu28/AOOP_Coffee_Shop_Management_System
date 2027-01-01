@@ -282,4 +282,7 @@ document.addEventListener("keydown", (event) => { if (event.key === "Enter" && e
 $("#who").value = shop.who;
 $("#who").addEventListener("change", (event) => { shop.who = event.target.value; keep(); show(); });
 addEventListener("hashchange", () => show(true));
+// The download link shows up once a release with the packaged apps exists.
+fetch("https://api.github.com/repos/Naafiu28/AOOP_Coffee_Shop_Management_System/releases/latest").then((r) => r.json())
+  .then((release) => { $("#download").hidden = !release.assets?.some((file) => file.name.startsWith("Brew-and-Bean")); }).catch(() => {});
 show();
