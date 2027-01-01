@@ -33,14 +33,14 @@
 .top .second-button:hover { -fx-background-color: -deep; }
 
 /* Buttons */
-.main-button { -fx-background-color: -cobalt; -fx-background-radius: 12; -fx-text-fill: white; -fx-font-size: 17px; -fx-padding: 12 20 12 20; -fx-cursor: hand; }
+.main-button { -fx-background-color: -cobalt; -fx-background-radius: 12; -fx-text-fill: white; -fx-font-size: 17px; -fx-alignment: center; -fx-padding: 12 20 12 20; -fx-cursor: hand; }
 .main-button:hover { -fx-background-color: -deep; }
 .second-button { -fx-background-color: transparent; -fx-background-radius: 11; -fx-border-color: -cobalt; -fx-border-width: 2; -fx-border-radius: 11; -fx-text-fill: -cobalt; -fx-padding: 7 15 7 15; -fx-cursor: hand; }
 .second-button:hover { -fx-background-color: -glaze; }
 .link-button { -fx-background-color: transparent; -fx-text-fill: -cobalt; -fx-underline: true; -fx-padding: 2 0 2 0; -fx-cursor: hand; }
 .quick { -fx-background-color: -glaze; -fx-background-radius: 99; -fx-text-fill: -deep; -fx-padding: 7 14 7 14; -fx-cursor: hand; }
 .quick:hover { -fx-background-color: -glaze-dark; }
-.step { -fx-background-color: white; -fx-background-radius: 99; -fx-border-color: -cobalt; -fx-border-width: 2; -fx-border-radius: 99; -fx-text-fill: -cobalt; -fx-font-size: 16px; -fx-min-width: 34; -fx-min-height: 34; -fx-max-width: 34; -fx-max-height: 34; -fx-padding: 0; -fx-cursor: hand; }
+.step { -fx-background-color: white; -fx-background-radius: 99; -fx-border-color: -cobalt; -fx-border-width: 2; -fx-border-radius: 99; -fx-text-fill: -cobalt; -fx-font-size: 16px; -fx-alignment: center; -fx-min-width: 34; -fx-min-height: 34; -fx-max-width: 34; -fx-max-height: 34; -fx-padding: 0; -fx-cursor: hand; }
 .step:hover { -fx-background-color: -glaze; }
 .main-button:focus-visible, .second-button:focus-visible, .link-button:focus-visible, .quick:focus-visible, .step:focus-visible, .item:focus-visible, .choice:focus-visible { -fx-effect: dropshadow(gaussian, #1b3ea6, 7, 0.75, 0, 0); }
 .button:disabled, .main-button:disabled { -fx-opacity: 0.6; }
@@ -57,7 +57,7 @@
 .text-field:disabled { -fx-opacity: 1; -fx-background-color: -glaze-dark, -glaze; }
 .check-box .box { -fx-background-color: -cobalt, white; -fx-background-insets: 0, 2; -fx-background-radius: 5, 3; -fx-padding: 5; }
 .check-box:selected .mark { -fx-background-color: -cobalt; }
-.choice { -fx-background-color: -glaze-dark, white; -fx-background-insets: 0, 2; -fx-text-alignment: center; -fx-text-fill: -ink; -fx-padding: 8 6 8 6; -fx-cursor: hand; -fx-min-width: 105; }
+.choice { -fx-alignment: center; -fx-background-color: -glaze-dark, white; -fx-background-insets: 0, 2; -fx-text-alignment: center; -fx-text-fill: -ink; -fx-padding: 8 6 8 6; -fx-cursor: hand; -fx-min-width: 105; }
 .choice:selected { -fx-background-color: -cobalt; -fx-background-insets: 0; -fx-text-fill: white; }
 
 /* Signing in */
@@ -85,7 +85,7 @@
 .sheet { -fx-background-color: white; -fx-padding: 22 22 18 22; }
 .torn { -fx-fill: white; }
 .receipt { -fx-font-family: "Red Hat Mono Till"; -fx-font-size: 14px; }
-.line { -fx-border-color: -glaze transparent transparent transparent; -fx-border-width: 2; -fx-padding: 6 0 6 0; }
+.line { -fx-border-color: -glaze transparent transparent transparent; -fx-border-width: 2 0 0 0; -fx-padding: 6 0 6 0; }
 .line-count { -fx-min-width: 28; -fx-alignment: center; }
 .line-total { -fx-min-width: 62; -fx-alignment: center-right; }
 .sum-total { -fx-font-size: 27px; }
@@ -100,8 +100,8 @@
 .table-row-cell:empty { -fx-background-color: transparent; -fx-cursor: default; }
 .table-row-cell:hover:filled { -fx-background-color: -glaze-dark; }
 .table-row-cell:selected { -fx-background-color: -glaze-dark, white; -fx-background-insets: 0, 2 0 0 0; }
-.table-row-cell .table-cell, .table-row-cell:selected .table-cell { -fx-text-fill: -ink; -fx-alignment: center-left; -fx-padding: 0 12 0 12; }
-.table-row-cell .number { -fx-alignment: center-right; }
+.table-row-cell .table-cell, .table-row-cell:selected .table-cell { -fx-text-fill: -ink; -fx-alignment: center-left; -fx-padding: 0 12 0 12; -fx-border-color: transparent; }
+.table-row-cell .number, .table-row-cell:selected .number { -fx-alignment: center-right; }
 
 /* Today */
 .takings { -fx-font-size: 56px; -fx-line-spacing: -8; }

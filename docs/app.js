@@ -224,7 +224,8 @@ function saveItem() {
   if (editing.category === "BAKERY") editing.recipe = [];
   const index = shop.menu.findIndex((i) => i.id === id);
   if (index < 0) shop.menu.push(structuredClone(editing)); else shop.menu[index] = structuredClone(editing);
-  shop.menu.sort((a, b) => a.id.localeCompare(b.id));
+  const shelf = (i) => SHELVES.findIndex(([key]) => key === i.category);
+  shop.menu.sort((a, b) => shelf(a) - shelf(b) || a.id.localeCompare(b.id));
   keep();
   menuScreen();
   say(`${editing.name} saved`);

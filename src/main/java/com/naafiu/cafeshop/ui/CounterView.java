@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import javafx.geometry.HPos;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -88,7 +89,9 @@ public final class CounterView extends HBox {
         });
         ColumnConstraints grow = new ColumnConstraints();
         grow.setHgrow(Priority.ALWAYS);
-        sums.getColumnConstraints().add(grow);
+        ColumnConstraints amounts = new ColumnConstraints();
+        amounts.setHalignment(HPos.RIGHT);
+        sums.getColumnConstraints().addAll(grow, amounts);
         sums.setVgap(3);
         showOrder();
     }
@@ -112,7 +115,7 @@ public final class CounterView extends HBox {
                     tiles.put(i.getId(), tile);
                     shelf.getChildren().add(tile);
                 });
-                shelves.getChildren().add(new VBox(Kit.heading(category.getLabel()), shelf));
+                shelves.getChildren().add(new VBox(6, Kit.heading(category.getLabel()), shelf));
             }
         }
         menu.forEach(i -> { // an edited price or a smaller stock also reaches an order that is still open
@@ -253,6 +256,7 @@ public final class CounterView extends HBox {
             getStyleClass().setAll("item");
             setId("item-" + item.getId());
             Drawing picture = new Drawing(item, 128);
+            picture.setTranslateY(13); // the grid leaves room under the cup, and the cup should stand on the shelf
             badge.getStyleClass().add("badge");
             StackPane stand = new StackPane(picture, badge);
             StackPane.setAlignment(badge, Pos.TOP_RIGHT);

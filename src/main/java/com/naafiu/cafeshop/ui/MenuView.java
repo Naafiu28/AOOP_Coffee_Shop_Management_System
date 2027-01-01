@@ -65,6 +65,8 @@ public final class MenuView extends HBox {
         VBox.setVgrow(table, Priority.ALWAYS);
         HBox.setHgrow(left, Priority.ALWAYS);
 
+        id.setPrefWidth(110);
+        category.setMinWidth(160);
         category.getItems().addAll(MenuCategory.values());
         category.valueProperty().addListener((o, before, now) -> showRecipe());
         name.textProperty().addListener((o, before, now) -> draw());

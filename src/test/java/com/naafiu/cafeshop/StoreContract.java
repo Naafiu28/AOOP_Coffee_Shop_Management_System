@@ -69,8 +69,8 @@ abstract class StoreContract {
 
     @Test
     void menuItemsComeBackAsTheSubclassTheyWentInAs() {
-        assertEquals(Seed.menu().stream().map(i -> i.getClass().getSimpleName() + i + i.getRecipe() + i.getNote()).sorted().toList(),
-                store.menu().stream().map(i -> i.getClass().getSimpleName() + i + i.getRecipe() + i.getNote()).sorted().toList());
+        assertEquals(Seed.menu().stream().map(i -> i.getClass().getSimpleName() + i + i.getRecipe() + i.getNote()).toList(),
+                store.menu().stream().map(i -> i.getClass().getSimpleName() + i + i.getRecipe() + i.getNote()).toList());
     }
 
     @Test

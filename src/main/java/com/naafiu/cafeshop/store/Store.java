@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 
 /** Repository pattern: everything the cafe remembers. The services never know whether it is MySQL or memory. */
 public interface Store extends AutoCloseable {
+    /** Shelf by shelf, then by code. */
     List<MenuItem> menu();
 
     Optional<MenuItem> findItem(String id);
