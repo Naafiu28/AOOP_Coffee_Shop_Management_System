@@ -70,7 +70,10 @@ jobs:
           path: target/${{ matrix.file }}
 
   publish:
-    if: github.event_name != 'pull_request'
+    # always(), because a macOS runner that never starts should not hold back a
+    # release that Windows and Linux both built. The step below refuses to
+    # publish without those two, and names in the release which ones are there.
+    if: always() && github.event_name != 'pull_request'
     needs: package
     runs-on: ubuntu-latest
     steps:
@@ -79,9 +82,29 @@ jobs:
         with:
           path: files
           merge-multiple: true
-      - run: |
+      - name: Publish whatever was built, and say what that was
+        run: |
+          set -eu
           version=$(sed -n 's:^    <version>\(.*\)</version>:\1:p' pom.xml)
           if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is out already"; exit 0; fi
-          gh release create "v$version" files/* --target "$GITHUB_SHA" --title "Brew & Bean $version" --notes-file packaging/release-notes.md
+
+          missing=""
+          for needed in Brew-and-Bean-windows.zip Brew-and-Bean-linux.tar.gz; do
+            [ -f "files/$needed" ] || missing="$missing $needed"
+          done
+          if [ -n "$missing" ]; then
+            echo "Not publishing: these did not build:$missing"
+            exit 1
+          fi
+
+          notes=$(mktemp)
+          cat packaging/release-notes.md > "$notes"
+          printf '\n\n---\n\n**In this release:**\n' >> "$notes"
+          for f in files/*; do printf -- '- %s\n' "$(basename "$f")" >> "$notes"; done
+          if [ ! -f files/Brew-and-Bean-macos.zip ]; then
+            printf '\nNo macOS build this time: the macOS runner did not start. Build it yourself with `mvn package` and `jpackage`, or open an issue and it will be built on the next run that gets one.\n' >> "$notes"
+          fi
+
+          gh release create "v$version" files/* --target "$GITHUB_SHA" --title "Brew & Bean $version" --notes-file "$notes"
         env:
           GH_TOKEN: ${{ github.token }}
