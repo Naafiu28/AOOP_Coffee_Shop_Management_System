@@ -16,7 +16,12 @@ permissions:
 
 jobs:
   package:
+    # One platform's runner being cancelled or queued out should not take the
+    # other two down with it, and a window that never opens should fail rather
+    # than hold a runner for six hours.
+    timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: windows-latest, icon: packaging/icon.ico, file: Brew-and-Bean-windows.zip }
@@ -40,6 +45,7 @@ jobs:
           --input target/app --main-jar brew-and-bean.jar --main-class com.naafiu.cafeshop.Launcher
           --add-modules java.se,jdk.unsupported,jdk.crypto.ec,jdk.localedata --icon "${{ matrix.icon }}" --dest target/dist
       - name: Check that it starts and stays open
+        timeout-minutes: 5
         run: |
           case "$RUNNER_OS" in
             Windows) "target/dist/Brew and Bean/Brew and Bean.exe" & ;;
